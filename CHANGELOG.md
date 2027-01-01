@@ -6,17 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Planned for 0.8.0
+## [0.7.0] - 2027-01-01
 
-- Add success notices, localized catalog resolution, and test assertions. Reject duplicate keys within a JSON message catalog.
-- Add success envelopes for Minimal APIs, MVC, and FastEndpoints. `SuccessEnvelope` defaults to false and endpoint metadata can override it. The envelope follows the JSON options of its host: `ConfigureHttpJsonOptions` for Minimal APIs and FastEndpoints, `AddJsonOptions` for MVC.
+### Added
+
+- Opt-in exception handling through `AddOffsideExceptionHandler` and `UseOffsideExceptionHandler`. `HandleUnexpectedExceptions` defaults to true when registered.
+- Server-span outcome and error code tags. `ActivityTagPrefix` defaults to `offside.` and `HandledProblemStatus` defaults to `Unchanged`.
+- Success notices: `Notice` on `Result` / `Result<T>`, localized catalog resolution through `INoticeMessageResolver`, and the `ShouldSucceedWith` test assertion.
+- Success envelopes for Minimal APIs, MVC, and FastEndpoints. `SuccessEnvelope` defaults to false and endpoint metadata can override it. The envelope follows the JSON options of its host: `ConfigureHttpJsonOptions` for Minimal APIs and FastEndpoints, `AddJsonOptions` for MVC.
+
+### Changed
+
 - Breaking (pre-1.0): a JSON catalog that repeats a key now throws `JsonException` at startup. Previously the last value won silently.
 - `ToActionResult` on a `Result<T>` success returns a type derived from `OkObjectResult`. Result filters are unaffected; a test that asserts the exact type needs `IsAssignableFrom`. `ToHttpResult(HttpContext)` still returns `Ok<T>` / `NoContent` while the envelope is off. The `ToHttpResult` overloads that take explicit options return an internal result type for a `Result<T>` success.
-
-### Planned for 0.7.0
-
-- Add opt-in exception handling. `HandleUnexpectedExceptions` defaults to true when registered.
-- Add server-span outcome and error code tags. `ActivityTagPrefix` defaults to `offside.` and `HandledProblemStatus` defaults to `Unchanged`.
 - Writing Problem Details now stops when the client disconnects, without surfacing an exception.
 
 ## [0.6.0] - 2026-08-27
@@ -111,7 +113,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Initial `Offside`, `Offside.AspNetCore`, and `Offside.Tool` packages.
 
-[Unreleased]: https://github.com/vpcmps/Offside/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/vpcmps/Offside/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/vpcmps/Offside/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/vpcmps/Offside/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/vpcmps/Offside/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/vpcmps/Offside/compare/v0.3.0...v0.4.0
