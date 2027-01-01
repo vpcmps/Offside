@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Planned for 0.8.0
+
+- Add success notices, localized catalog resolution, and test assertions. Reject duplicate keys within a JSON message catalog.
+- Add success envelopes for Minimal APIs, MVC, and FastEndpoints. `SuccessEnvelope` defaults to false and endpoint metadata can override it. The envelope follows the JSON options of its host: `ConfigureHttpJsonOptions` for Minimal APIs and FastEndpoints, `AddJsonOptions` for MVC.
+- Breaking (pre-1.0): a JSON catalog that repeats a key now throws `JsonException` at startup. Previously the last value won silently.
+- `ToActionResult` on a `Result<T>` success returns a type derived from `OkObjectResult`. Result filters are unaffected; a test that asserts the exact type needs `IsAssignableFrom`. `ToHttpResult(HttpContext)` still returns `Ok<T>` / `NoContent` while the envelope is off. The `ToHttpResult` overloads that take explicit options return an internal result type for a `Result<T>` success.
+
+### Planned for 0.7.0
+
+- Add opt-in exception handling. `HandleUnexpectedExceptions` defaults to true when registered.
+- Add server-span outcome and error code tags. `ActivityTagPrefix` defaults to `offside.` and `HandledProblemStatus` defaults to `Unchanged`.
+- Writing Problem Details now stops when the client disconnects, without surfacing an exception.
+
 ## [0.6.0] - 2026-08-27
 
 ### Added
