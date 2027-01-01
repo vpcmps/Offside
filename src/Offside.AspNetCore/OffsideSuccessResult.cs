@@ -33,15 +33,16 @@ internal sealed class OffsideSuccessResult(
 
     public Task ExecuteAsync(HttpContext httpContext) =>
         IsEnabled(httpContext, options)
-            ? WriteEnvelopeAsync(httpContext)
+            ? httpContext.Response.WriteAsJsonAsync(BuildEnvelope(httpContext))
             : httpFallback!.ExecuteAsync(httpContext);
 
     public Task ExecuteResultAsync(ActionContext context) =>
         IsEnabled(context.HttpContext, options)
-            ? WriteEnvelopeAsync(context.HttpContext)
+            ? new JsonResult(BuildEnvelope(context.HttpContext)) { StatusCode = StatusCodes.Status200OK }
+                .ExecuteResultAsync(context)
             : mvcFallback!.ExecuteResultAsync(context);
 
-    private Task WriteEnvelopeAsync(HttpContext http)
+    private Dictionary<string, object?> BuildEnvelope(HttpContext http)
     {
         var fields = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
         {
@@ -73,7 +74,6 @@ internal sealed class OffsideSuccessResult(
             }
         }
 
-        http.Response.StatusCode = StatusCodes.Status200OK;
-        return http.Response.WriteAsJsonAsync(fields);
+        return fields;
     }
 }

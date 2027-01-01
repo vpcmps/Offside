@@ -101,10 +101,11 @@ public static class ResultHttpExtensions
     public static IResult ToHttpResult(this Result result, HttpContext httpContext)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
-        return result.ToHttpResult(
-            httpContext.RequestServices.GetRequiredService<IErrorMessageResolver>(),
-            culture: null,
-            ResolveOptions(httpContext));
+        var resolver = httpContext.RequestServices.GetRequiredService<IErrorMessageResolver>();
+        var options = ResolveOptions(httpContext);
+        return result.IsSuccess && !OffsideSuccessResult.IsEnabled(httpContext, options)
+            ? Results.NoContent()
+            : result.ToHttpResult(resolver, culture: null, options);
     }
 
     /// <summary>Converts the result into an <see cref="IResult"/>, resolving messages in <c>CultureInfo.CurrentUICulture</c>.</summary>
@@ -180,10 +181,11 @@ public static class ResultHttpExtensions
     public static IResult ToHttpResult<T>(this Result<T> result, HttpContext httpContext)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
-        return result.ToHttpResult(
-            httpContext.RequestServices.GetRequiredService<IErrorMessageResolver>(),
-            culture: null,
-            ResolveOptions(httpContext));
+        var resolver = httpContext.RequestServices.GetRequiredService<IErrorMessageResolver>();
+        var options = ResolveOptions(httpContext);
+        return result.IsSuccess && !OffsideSuccessResult.IsEnabled(httpContext, options)
+            ? Results.Ok(result.Value)
+            : result.ToHttpResult(resolver, culture: null, options);
     }
 
     /// <summary>Converts the result into an <see cref="IActionResult"/> for an MVC controller.</summary>
@@ -285,8 +287,7 @@ public static class ResultHttpExtensions
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(options);
         if (result.IsSuccess)
-            return new OffsideSuccessResult(
-                result.Value, true, result.Notice, resolver, culture, options, mvcFallback: new OkObjectResult(result.Value));
+            return new OffsideOkObjectResult(result.Value, result.Notice, resolver, culture, options);
 
         return new OffsideProblemResult(result.Errors, resolver, culture, options);
     }

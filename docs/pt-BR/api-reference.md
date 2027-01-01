@@ -426,7 +426,7 @@ IResult ToHttpResult<T>(this Result<T> result, IErrorMessageResolver resolver, C
 IResult ToHttpResult<T>(this Result<T> result, HttpContext httpContext);
 ```
 
-Controllers MVC — sucesso é `NoContentResult` / `OkObjectResult`:
+Controllers MVC — sucesso é `NoContentResult` / `OkObjectResult` (ou um tipo derivado dele):
 
 ```csharp
 IActionResult ToActionResult(this Result result, IErrorMessageResolver resolver, CultureInfo culture, bool exposeExceptionDetails = false);

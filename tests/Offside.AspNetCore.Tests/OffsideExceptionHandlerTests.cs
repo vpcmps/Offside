@@ -138,6 +138,17 @@ public sealed class OffsideExceptionHandlerTests
         Assert.Equal(0, body.Length);
     }
 
+    [Fact]
+    public async Task Failed_result_does_not_throw_when_the_client_disconnects()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await ProblemHttpHarness.ExecuteRaw(
+            Result.Failure(Error.NotFound("order", 42)),
+            new OffsideAspNetCoreOptions(),
+            http => http.RequestAborted = cancellation.Token);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

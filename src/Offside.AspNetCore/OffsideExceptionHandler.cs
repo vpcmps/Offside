@@ -65,7 +65,7 @@ internal sealed class OffsideExceptionHandler : IExceptionHandler
             errors, resolver, culture: null, options, skipUnexpectedLog: exception is not DomainException);
         try
         {
-            await result.ExecuteAsync(httpContext);
+            await result.WriteAsync(httpContext);
         }
         catch (Exception writeError) when (
             writeError is OperationCanceledException or IOException

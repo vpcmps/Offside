@@ -119,10 +119,47 @@ public sealed class SuccessEnvelopeTests
         Assert.Equal(404, http.Response.StatusCode);
     }
 
+    [Fact]
+    public void Disabled_envelope_keeps_the_native_result_types()
+    {
+        using var services = Services(false);
+        var http = Context(services);
+        var ok = Assert.IsType<Microsoft.AspNetCore.Http.HttpResults.Ok<int>>(
+            Result<int>.Success(42, Created).ToHttpResult(http));
+        Assert.Equal(42, ok.Value);
+
+        var resolver = services.GetRequiredService<IErrorMessageResolver>();
+        var options = services.GetRequiredService<OffsideAspNetCoreOptions>();
+        var action = Assert.IsAssignableFrom<OkObjectResult>(
+            Result<int>.Success(42).ToActionResult(resolver, null, options));
+        Assert.Equal(42, action.Value);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Mvc_success_uses_the_mvc_json_options(bool enabled)
+    {
+        using var services = Services(enabled);
+        var http = Context(services);
+        var resolver = services.GetRequiredService<IErrorMessageResolver>();
+        var options = services.GetRequiredService<OffsideAspNetCoreOptions>();
+        await Result<Order>.Success(new Order(42), Created).ToActionResult(resolver, null, options)
+            .ExecuteResultAsync(new ActionContext(http, new RouteData(), new ActionDescriptor()));
+
+        using var json = JsonDocument.Parse(Body(http));
+        var order = enabled ? json.RootElement.GetProperty("data") : json.RootElement;
+        Assert.Equal(42, order.GetProperty("order_id").GetInt32());
+    }
+
+    private sealed record Order(int OrderId);
+
     private static ServiceProvider Services(bool enabled)
     {
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddMvcCore().AddJsonOptions(options =>
+            options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower);
         services.AddOffside(options => options
             .AddJson(CultureInfo.InvariantCulture, "{}")
             .AddJson(CultureInfo.GetCultureInfo("pt"), """{"order.created":"Pedido {id} criado."}"""));

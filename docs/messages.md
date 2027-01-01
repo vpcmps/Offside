@@ -155,4 +155,4 @@ Do not call `AddOffside` in that case — it would register the JSON resolver al
 
 ## Success messages
 
-Add keys such as `"order.created": "Order {id} created."` to the same catalogs as error messages. Each JSON catalog must define a key at most once. Each culture can translate the same key. `INoticeMessageResolver` uses the requested culture, its parent, the default catalog, and then the key itself.
+Add keys such as `"order.created": "Order {id} created."` to the same catalogs as error messages. Each JSON catalog must define a key at most once; a duplicate throws `JsonException` at startup. Each culture can translate the same key. `INoticeMessageResolver` uses the requested culture, its parent, the default catalog, and then the key itself. If you register your own `IErrorMessageResolver` instead of calling `AddOffside`, implement `INoticeMessageResolver` on it as well; otherwise a notice resolves to its key.

@@ -37,6 +37,19 @@ internal sealed class OffsideProblemResult : IResult, IActionResult
 
     public async Task ExecuteAsync(HttpContext httpContext)
     {
+        try
+        {
+            await WriteAsync(httpContext);
+        }
+        catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)
+        {
+            // The client is gone. Like WriteAsJsonAsync, a disconnect is not an application failure.
+        }
+    }
+
+    /// <summary>Writes the problem and lets a disconnect surface to the caller.</summary>
+    internal async Task WriteAsync(HttpContext httpContext)
+    {
         var problem = OffsideProblemPipeline.Render(
             _errors,
             _resolver,
